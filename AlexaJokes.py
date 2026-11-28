@@ -94,3 +94,38 @@ setupLabel.pack()
 punchlineLabel = tk.Label(jokeBox, text="", font=("Arial", 15, "bold"), bg=CARD,
                           fg=PUNCH, wraplength=460, height=3)
 punchlineLabel.pack()
+def tellJoke():  # pick non repeating joke and start setup animation
+    global currentJoke
+    stopAnimations()
+    newJoke = random.choice(jokes)
+    while newJoke == currentJoke:
+        newJoke = random.choice(jokes)
+    currentJoke = newJoke
+    punchlineLabel.config(text="")
+    thinking()
+
+
+def showPunchline():  # snap setup text and fade in punchline label
+    if currentJoke is None:
+        setupLabel.config(text="Ask Alexa for a joke first!")
+        return
+    stopAnimations()
+    setupLabel.config(text=currentJoke[0])
+    punchlineLabel.config(text=currentJoke[1], fg=CARD)
+    fadeIn()
+
+
+buttonFrame = tk.Frame(window, bg=BG)
+buttonFrame.pack(pady=10)
+
+ttk.Button(buttonFrame, text="Alexa tell me a Joke", style="Olive.TButton",
+           width=22, command=tellJoke).grid(row=0, column=0, padx=6, pady=6)
+ttk.Button(buttonFrame, text="Show Punchline", style="Olive.TButton",
+           width=22, command=showPunchline).grid(row=0, column=1, padx=6, pady=6)
+ttk.Button(buttonFrame, text="Next Joke", style="Olive.TButton",
+           width=22, command=tellJoke).grid(row=1, column=0, padx=6, pady=6)
+ttk.Button(buttonFrame, text="Quit", style="Olive.TButton",
+           width=22, command=window.destroy).grid(row=1, column=1, padx=6, pady=6)
+
+pulseTitle()
+window.mainloop()
