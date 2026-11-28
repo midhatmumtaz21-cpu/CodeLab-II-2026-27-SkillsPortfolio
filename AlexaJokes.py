@@ -74,7 +74,9 @@ def pulseTitle(step=0):  # drive continuous sine wave color oscillation
     t = (math.sin(step / 8) + 1) / 2
     titleLabel.config(fg=blend(DARK, BTN, t))
     window.after(60, pulseTitle, step + 1)
-    style = ttk.Style()
+
+
+style = ttk.Style()
 style.theme_use("clam")
 style.configure("Olive.TButton", background=BTN, foreground="white",
                 font=("Arial", 13, "bold"), padding=8, borderwidth=0,
