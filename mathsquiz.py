@@ -242,3 +242,96 @@ def fadeIn2(label, step=0):
     label.config(fg=blend(CARD, TEXT, step / 8))
     if step < 8:
         later(30, fadeIn2, label, step + 1)
+
+
+def isCorrect(userAnswer, correct, attempt):
+    # Show feedback and report whether the answer was right
+    if userAnswer == correct:
+        messagebox.showinfo("Correct!", "Well done, that's right!")
+        return True
+    if attempt == 1:
+        messagebox.showinfo("Not quite", "That's wrong, but you get one more try.")
+    else:
+        messagebox.showinfo("Wrong", "Sorry, the right answer was " + str(correct) + ".")
+    return False
+
+
+def checkAnswer():
+    # Validate the input, update the score and decide what happens next
+    global score, tries
+
+    try:
+        userAnswer = int(answerBox.get())
+    except ValueError:
+        messagebox.showwarning("Hold on", "Please type a whole number.")
+        return
+
+    if isCorrect(userAnswer, correctAnswer, tries):
+        if tries == 1:
+            score += 10
+        else:
+            score += 5
+        nextQuestion()
+    elif tries == 1:
+        tries = 2
+        answerBox.delete(0, tk.END)
+    else:
+        nextQuestion()
+
+
+def countUp(label, target, current=0):
+    # Animate the score counting up to the final value
+    label.config(text="Your score: " + str(current) + " out of 100")
+    if current < target:
+        later(40, countUp, label, target, min(current + 5, target))
+
+
+def displayResults():
+    # Show the final score, grade and play again options
+    global bestScore
+    clearScreen()
+
+    if score > bestScore:
+        bestScore = score
+
+    if score > 90:
+        grade = "A+"
+    elif score >= 80:
+        grade = "A"
+    elif score >= 70:
+        grade = "B"
+    elif score >= 60:
+        grade = "C"
+    elif score >= 50:
+        grade = "D"
+    else:
+        grade = "F"
+
+    if score >= 70:
+        gradeColour = GREEN
+    elif score >= 50:
+        gradeColour = AMBER
+    else:
+        gradeColour = RED
+
+    tk.Label(window, text="Quiz finished!", font=(HEAD, 30, "bold"),
+             bg=BG, fg=TEXT).pack(pady=(60, 25))
+    scoreLabel = tk.Label(window, text="Your score: 0 out of 100",
+                          font=(BODY, 16), bg=BG, fg=TEXT)
+    scoreLabel.pack(pady=8)
+    countUp(scoreLabel, score)
+    gradeLabel = tk.Label(window, text="Your grade: " + grade,
+                          font=(HEAD, 26, "bold"), bg=BG, fg=BG)
+    gradeLabel.pack(pady=12)
+    fadeIn(gradeLabel, gradeColour)
+    tk.Label(window, text="Do you want to play again?",
+             font=(BODY, 12), bg=BG, fg=MUTED).pack(pady=(35, 15))
+
+    RoundButton(window, "Play Again", GREEN, "#4BD39A",
+                displayMenu, width=240).pack(pady=8)
+    RoundButton(window, "Quit", RED, "#FF6B60",
+                window.destroy, width=240).pack(pady=8)
+
+
+displayMenu()
+window.mainloop()
