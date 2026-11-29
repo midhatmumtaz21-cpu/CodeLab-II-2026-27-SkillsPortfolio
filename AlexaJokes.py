@@ -14,9 +14,18 @@ PUNCH = "#7A3E10"
 
 window = tk.Tk()
 window.title("Alexa Joke Assistant")
-window.geometry("560x420")
+window.geometry("560x520")
 window.configure(bg=BG)
 
+icon = tk.PhotoImage(width=32, height=32)  # draw a round olive icon pixel by pixel
+for x in range(32):
+    for y in range(32):
+        d = math.hypot(x - 15.5, y - 15.5)
+        if 8 <= d <= 11:
+            icon.put(CARD, (x, y))
+        elif d <= 15:
+            icon.put(BTN, (x, y))
+window.iconphoto(True, icon)
 folder = os.path.dirname(os.path.abspath(__file__))
 matches = glob.glob(os.path.join(folder, "**", "randomJokes.txt"), recursive=True)
 jokesFile = matches[0]
@@ -48,7 +57,7 @@ def stopAnimations():  # cancel pending after() callbacks and clear queue
     for job in animJobs:
         window.after_cancel(job)
     animJobs.clear()
-
+    stage.delete("all")   
 
 def thinking(step=0):  # animate loading dots then start setup typewriter
     if step < 8:
@@ -74,7 +83,42 @@ def pulseTitle(step=0):  # drive continuous sine wave color oscillation
     t = (math.sin(step / 8) + 1) / 2
     titleLabel.config(fg=blend(DARK, BTN, t))
     window.after(60, pulseTitle, step + 1)
+COLORS = [PUNCH, BTN, "#E8B923", "#D9534F", "#4F8FBF", "#F5F5DC"]
 
+
+def ripple(step=0, total=40):  # sonar rings expanding while Alexa thinks
+    stage.delete("all")
+    if step >= total:
+        return
+    cx, cy = stage.winfo_width() / 2, 50
+    for k in range(3):
+        p = ((step + k * 13) % 40) / 40
+        r = 8 + p * 34
+        stage.create_oval(cx - r, cy - r, cx + r, cy + r,
+                          outline=blend(BTN, BG, p), width=3)
+    later(45, ripple, step + 1, total)
+
+
+def confetti():  # launch pieces upward from bottom centre
+    stage.delete("all")
+    w = stage.winfo_width()
+    pieces = []
+    for _ in range(70):
+        size = random.randint(5, 9)
+        item = stage.create_rectangle(w / 2, 95, w / 2 + size, 95 + size,
+                                      fill=random.choice(COLORS), outline="")
+        pieces.append([item, random.uniform(-7, 7), random.uniform(-10, -4)])
+    fall(pieces)
+
+
+def fall(pieces, frame=0):  # apply gravity each tick then clear
+    for p in pieces:
+        p[2] += 0.6
+        stage.move(p[0], p[1], p[2])
+    if frame < 60:
+        later(30, fall, pieces, frame + 1)
+    else:
+        stage.delete("all")
 
 style = ttk.Style()
 style.theme_use("clam")
@@ -105,6 +149,7 @@ def tellJoke():  # pick non repeating joke and start setup animation
     currentJoke = newJoke
     punchlineLabel.config(text="")
     thinking()
+    ripple()      
 
 
 def showPunchline():  # snap setup text and fade in punchline label
@@ -115,7 +160,7 @@ def showPunchline():  # snap setup text and fade in punchline label
     setupLabel.config(text=currentJoke[0])
     punchlineLabel.config(text=currentJoke[1], fg=CARD)
     fadeIn()
-
+    confetti()   
 
 buttonFrame = tk.Frame(window, bg=BG)
 buttonFrame.pack(pady=10)
@@ -128,6 +173,7 @@ ttk.Button(buttonFrame, text="Next Joke", style="Olive.TButton",
            width=22, command=tellJoke).grid(row=1, column=0, padx=6, pady=6)
 ttk.Button(buttonFrame, text="Quit", style="Olive.TButton",
            width=22, command=window.destroy).grid(row=1, column=1, padx=6, pady=6)
-
+stage = tk.Canvas(window, bg=BG, height=100, highlightthickness=0)
+stage.pack(fill="x", side="bottom")
 pulseTitle()
 window.mainloop()
